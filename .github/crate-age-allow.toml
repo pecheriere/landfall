@@ -2,8 +2,8 @@
 # 7 days before the PR that adds them (see "Dependency age" in the README).
 # One entry per crate version, each with a reason naming the advisory the release
 # fixes (RUSTSEC-... or GHSA-...). The checker also recognises the approved
-# upstream soundness report for pin-project-lite 0.2.19. An entry whose version is no longer in Cargo.lock fails the
-# check: remove it when the crate is updated.
+# upstream soundness report for pin-project-lite 0.2.19. An entry whose version
+# is no longer in Cargo.lock fails the check: remove it when the crate is updated.
 
 [[allow]]
 name = "serde_json"
