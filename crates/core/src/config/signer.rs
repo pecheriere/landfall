@@ -49,10 +49,11 @@ impl SignerKey {
         // ssh-key 0.7.0's parser refuses a nested key whose length is not 32, bytes after
         // the key and another spelling of the base64, so no input is known to reach this
         // check. It stays, so that whatever a parser accepts, only the one encoding loads.
+        // The comparison is tested on its own, in the tests of `is_the_one_encoding`.
         let encoded = key
             .to_openssh()
             .map_err(|e| format!("cannot encode the key: {}", shown_in_config(&e.to_string())))?;
-        if encoded.split_whitespace().nth(1) != text.split_whitespace().nth(1) {
+        if !is_the_one_encoding(&encoded, text) {
             return Err(
                 "the key's bytes are not the one encoding of an ssh-ed25519 key".to_owned(),
             );
@@ -70,6 +71,14 @@ impl SignerKey {
     pub(crate) fn public_key(&self) -> &PublicKey {
         &self.key
     }
+}
+
+/// Whether the key field of `text`, its second whitespace-separated field, is the same as that
+/// of `encoded`, the key's own encoding. The type, the comment and the whitespace around the
+/// fields do not take part. Two lines with no key field are the same, and one with it and one
+/// without are not.
+pub(super) fn is_the_one_encoding(encoded: &str, text: &str) -> bool {
+    encoded.split_whitespace().nth(1) == text.split_whitespace().nth(1)
 }
 
 /// What is wrong with 32 bytes as an Ed25519 public key, if anything: it refuses what

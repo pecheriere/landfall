@@ -4,7 +4,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 
 use super::super::ConfigError;
-use super::super::signer::SignerKey;
+use super::super::signer::{SignerKey, is_the_one_encoding};
 use super::{EXAMPLE, edited, fixture_key, id, parse_str, with_signer};
 use crate::ids::PrincipalId;
 
@@ -175,6 +175,63 @@ fn a_signer_key_with_another_length_is_rejected() {
             "{length}"
         );
     }
+}
+
+const ENCODED_KEY: &str = "AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea";
+
+#[test]
+fn the_same_key_field_is_the_one_encoding_whatever_surrounds_it() {
+    let encoded = format!("ssh-ed25519 {ENCODED_KEY}");
+    for text in [
+        format!("ssh-ed25519 {ENCODED_KEY}"),
+        format!("ssh-ed25519 {ENCODED_KEY} laptop key"),
+        format!("  ssh-ed25519 \t {ENCODED_KEY} \n"),
+        format!("ssh-ed25519\n{ENCODED_KEY}\ta comment with   spaces"),
+    ] {
+        assert!(is_the_one_encoding(&encoded, &text), "{text:?}");
+    }
+    // The comment of the encoding takes no part either.
+    assert!(is_the_one_encoding(
+        &format!("ssh-ed25519 {ENCODED_KEY} other comment"),
+        &format!("ssh-ed25519 {ENCODED_KEY}"),
+    ));
+}
+
+#[test]
+fn another_key_field_is_not_the_one_encoding() {
+    let encoded = format!("ssh-ed25519 {ENCODED_KEY}");
+    let changed = ENCODED_KEY.replacen('A', "B", 1);
+    let shorter = &ENCODED_KEY[..ENCODED_KEY.len() - 1];
+    for field in [
+        changed.as_str(),
+        shorter,
+        &format!("{ENCODED_KEY}A"),
+        &format!("{ENCODED_KEY}="),
+        &format!("{ENCODED_KEY}{ENCODED_KEY}"),
+        "",
+    ] {
+        let text = format!("ssh-ed25519 {field}");
+        assert!(!is_the_one_encoding(&encoded, &text), "{field:?}");
+    }
+    // A field that only starts like the key, then a comment, is still another field.
+    assert!(!is_the_one_encoding(
+        &encoded,
+        &format!(
+            "ssh-ed25519 {shorter} {}",
+            &ENCODED_KEY[ENCODED_KEY.len() - 1..]
+        ),
+    ));
+}
+
+#[test]
+fn a_missing_key_field_is_the_one_encoding_only_when_both_lack_it() {
+    let encoded = format!("ssh-ed25519 {ENCODED_KEY}");
+    // As the comparison has always behaved: no second field on both sides is equal.
+    assert!(is_the_one_encoding("ssh-ed25519", "ssh-ed25519"));
+    assert!(is_the_one_encoding("", "   "));
+    assert!(!is_the_one_encoding(&encoded, "ssh-ed25519"));
+    assert!(!is_the_one_encoding("ssh-ed25519", &encoded));
+    assert!(!is_the_one_encoding(&encoded, ""));
 }
 
 #[test]
