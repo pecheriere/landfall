@@ -124,6 +124,22 @@ class AllowListTest(unittest.TestCase):
         """No entries is valid."""
         self.assertEqual(crate_age.load_allow_list(""), {})
 
+    def test_upstream_report_exception_is_limited_to_the_approved_version(self) -> None:
+        """An upstream report applies only to the approved crate and version."""
+        reason = "Soundness fix in https://github.com/taiki-e/pin-project-lite/issues/100"
+        approved = Crate("pin-project-lite", "0.2.19")
+        self.assertEqual(
+            crate_age.load_allow_list(allow_list((approved.name, approved.version, reason))),
+            {approved: reason},
+        )
+        for name, version, other_reason in (
+            ("pin-project-lite", "0.2.20", reason),
+            ("other-crate", "0.2.19", reason),
+            (approved.name, approved.version, reason + "0"),
+        ):
+            with self.subTest(name=name, version=version), self.assertRaises(ValueError):
+                crate_age.load_allow_list(allow_list((name, version, other_reason)))
+
     def test_rejects_malformed_entries(self) -> None:
         """A reason without an advisory, unknown keys, wrong types and duplicates are errors."""
         cases = {

@@ -192,9 +192,10 @@ check rather than skipping the crate, after a few tries for a failure that can
 pass. The release workflow runs the same check on the whole lock file, so a tag
 never ships a version that skipped it, even one pushed straight to `main`.
 
-The one exception is the oldest release that fixes a security advisory. List it
-in [`.github/crate-age-allow.toml`](.github/crate-age-allow.toml), one entry per
-crate version, with a reason that names the advisory (RUSTSEC or GHSA):
+The standard exception is the oldest release that fixes a security advisory.
+List it in [`.github/crate-age-allow.toml`](.github/crate-age-allow.toml), one
+entry per crate version, with a reason that names the advisory (RUSTSEC or
+GHSA):
 
 ```toml
 [[allow]]
@@ -202,6 +203,10 @@ name = "example-crate"
 version = "1.2.3"
 reason = "Oldest release without RUSTSEC-0000-0000"
 ```
+
+The maintainer also approved `pin-project-lite` 0.2.19 for its upstream
+soundness fix after all older compatible releases were yanked. The checker
+accepts that report for this version only.
 
 An entry covers that exact version only. Once its version leaves `Cargo.lock`
 the entry is stale and fails the check, so it is removed with the update that

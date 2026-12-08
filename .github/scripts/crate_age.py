@@ -73,6 +73,12 @@ class Crate:
         return f"{self.name} {self.version}"
 
 
+# This exact version was approved based on the upstream soundness report
+# after all older compatible releases were yanked.
+APPROVED_UPSTREAM_REPORTS = {
+    Crate("pin-project-lite", "0.2.19"): "https://github.com/taiki-e/pin-project-lite/issues/100",
+}
+
 Lookup = Callable[[Crate], datetime]
 
 
@@ -140,7 +146,10 @@ def load_allow_list(text: str) -> dict[Crate, str]:
             raise ValueError(msg)
         crate = _crate(entry["name"], entry["version"])
         reason = entry["reason"]
-        if not isinstance(reason, str) or not ADVISORY.search(reason):
+        report = APPROVED_UPSTREAM_REPORTS.get(crate)
+        if not isinstance(reason, str) or not (
+            ADVISORY.search(reason) or (report is not None and reason.endswith(report))
+        ):
             msg = (
                 f"allow-list: the reason for {crate} must name the advisory it fixes "
                 "(RUSTSEC-... or GHSA-...)"
