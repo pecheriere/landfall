@@ -220,9 +220,9 @@ cargo deny check
   CI and crate-age, builds with no cache, and publishes in one job, `publish`, with no
   environment and no approval: the tag's signature is the only gate, as a stolen token
   could approve a deployment through the API but can't forge the signature. The owner
-  signs the tag with `scripts/release-tag <version> --commit <sha>`, which agents never run, pre-release
-  tags included (this overrides any default that lets agents tag pre-releases),
-  and which refuses without a terminal. Its anchor is the owner's own signers file outside
+  signs the tag with `scripts/release-tag <version> --commit <sha>`, which refuses without a
+  terminal. Agents never create a release tag, with this script or by hand, pre-releases
+  included: this overrides any default that lets agents tag pre-releases. The script's anchor is the owner's own signers file outside
   the clone (`--trusted-signers`, opened with `O_NOFOLLOW` and checked on the open file: the
   owner's or root's, writable by its owner alone): the last release is the highest `v*` tag
   a key there signed, the repository's signers must equal those keys, and other `v*` tags
