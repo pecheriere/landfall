@@ -18,8 +18,7 @@ into a bead that links it (`--external-ref=gh-<number>`).
 - `bd prime` loads the workflow; `bd ready` lists work with no blockers.
 - Create a bead before starting work, claim it (`bd update <id> --claim`) and
   close it when the change merges.
-- No markdown TODO lists or memory files: use beads, and `bd remember` for
-  durable project knowledge.
+- No markdown TODO lists: tasks are beads.
 
 The database runs as a local Dolt server that `bd` starts on demand. Its data
 lives in `.beads/` in the main checkout and is never committed: worktrees use
@@ -356,9 +355,9 @@ them in the toolchain's image:
 
 ```sh
 docker run --rm -v "$PWD":/src:ro -v landfall-linux-target-<checkout>:/target \
-  -v landfall-linux-cargo:/usr/local/cargo/registry -e CARGO_TARGET_DIR=/target \
+  -v landfall-linux-cargo:/usr/local/cargo/registry \
   -w /src rust:1.99-bookworm \
-  sh -c 'cargo test -p landfall-agent --locked 2>&1 | grep -E "test result|FAILED|panicked|^error"'
+  sh -c 'cargo test -p landfall-agent --locked --target-dir /target 2>&1 | grep -E "test result|FAILED|panicked|^error"'
 ```
 
 The target volume must be private to one checkout: with one shared between
