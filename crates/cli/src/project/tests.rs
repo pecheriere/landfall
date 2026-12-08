@@ -261,8 +261,9 @@ fn wire_formats_that_are_not_an_ed25519_key_are_refused() {
     }
 }
 
-/// `ssh-key` reads a nested key's 32 bytes whatever its length said, so these parse there,
-/// and `release_preflight.py` refuses them. The review's comparison of the two found these.
+/// `ssh-key` before 0.7 read a nested key's 32 bytes whatever its length said, so these
+/// parsed there, and `release_preflight.py` refuses them. From 0.7 `ssh-key` refuses them
+/// too. The review's comparison of the two found these.
 #[test]
 fn a_key_length_above_the_keys_is_refused() {
     let key = bytes(RFC_KEY_1);

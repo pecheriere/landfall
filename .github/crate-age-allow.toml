@@ -1,5 +1,36 @@
 # Crate versions allowed into Cargo.lock although they were published less than
 # 7 days before the PR that adds them (see "Dependency age" in the README).
 # One entry per crate version, each with a reason naming the advisory the release
-# fixes (RUSTSEC-... or GHSA-...). An entry whose version is no longer in Cargo.lock fails the
-# check: remove it when the crate is updated.
+# fixes (RUSTSEC-... or GHSA-...). The checker also recognises the approved
+# upstream soundness report for pin-project-lite 0.2.19. An entry whose version
+# is no longer in Cargo.lock fails the check: remove it when the crate is updated.
+
+[[allow]]
+name = "serde_json"
+version = "1.0.157"
+reason = "Oldest release fixing RUSTSEC-2026-0649 and RUSTSEC-2026-0650."
+
+[[allow]]
+name = "pin-project-lite"
+version = "0.2.19"
+reason = "Only non-yanked compatible release. Approved for the upstream soundness fix in https://github.com/taiki-e/pin-project-lite/issues/100"
+
+[[allow]]
+name = "ssh-key"
+version = "0.7.0"
+reason = "First release that does not depend on curve25519-dalek 4.x, which has no fix for RUSTSEC-2026-0620."
+
+[[allow]]
+name = "ssh-cipher"
+version = "0.4.0"
+reason = "Required by ssh-key 0.7.0, the first release without curve25519-dalek 4.x (RUSTSEC-2026-0620)."
+
+[[allow]]
+name = "ssh-derive"
+version = "0.4.0"
+reason = "Required by ssh-key 0.7.0, the first release without curve25519-dalek 4.x (RUSTSEC-2026-0620)."
+
+[[allow]]
+name = "ssh-encoding"
+version = "0.4.0"
+reason = "Required by ssh-key 0.7.0, the first release without curve25519-dalek 4.x (RUSTSEC-2026-0620)."

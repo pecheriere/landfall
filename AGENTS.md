@@ -214,8 +214,9 @@ cargo deny check
   reach it. It is filtered by path, so it can't be a required check, and isn't.
 - `crate-age` refuses `Cargo.lock` versions younger than 7 days (README,
   "Dependency age"). Pin an older version with
-  `cargo update -p <crate> --precise <version>`; allow-list entries are only
-  for security fixes and must name a RUSTSEC or GHSA id.
+  `cargo update -p <crate> --precise <version>`; an allow-list entry names a
+  RUSTSEC or GHSA id, or is the one upstream report the checker approves for
+  an exact version (`APPROVED_UPSTREAM_REPORTS` in `.github/scripts/crate_age.py`).
 - Releases come from signed `v*` tags on main (`git tag -s`). `release.yml` reruns
   CI and crate-age, builds with no cache, and publishes in one job, `publish`, with no
   environment and no approval: the tag's signature is the only gate, as a stolen token
