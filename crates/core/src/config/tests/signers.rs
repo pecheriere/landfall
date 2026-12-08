@@ -153,8 +153,8 @@ fn a_signer_key_not_on_the_curve_is_rejected() {
     assert!(err.contains("not a point"), "{err}");
 }
 
-/// The key parser reads the 32 bytes whatever their length field says, so another length
-/// is another spelling of a key, which a check of its own must refuse. Named, in a config.
+/// Another length on the 32 bytes would be another spelling of a key: the key parser
+/// refuses it itself, as a length that is invalid. Named, in a config.
 #[test]
 fn a_signer_key_with_another_length_is_rejected() {
     let good = bytes("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a");
@@ -170,7 +170,10 @@ fn a_signer_key_with_another_length_is_rejected() {
             panic!("{length}: {err}");
         };
         assert_eq!(signer.to_string(), "maintainer", "{length}");
-        assert!(reason.contains("one encoding"), "{length}: {reason}");
+        assert_eq!(
+            reason, "not a valid OpenSSH public key: \"length invalid\"",
+            "{length}"
+        );
     }
 }
 

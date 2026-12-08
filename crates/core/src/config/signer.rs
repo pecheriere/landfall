@@ -46,8 +46,9 @@ impl SignerKey {
         };
         key_fault(&ed25519.0).map_or(Ok(()), Err)?;
         key.set_comment("");
-        // The parser reads a nested key's 32 bytes and never checks that its length
-        // said 32, so what it read is checked against what that key encodes to.
+        // ssh-key 0.7.0's parser refuses a nested key whose length is not 32, bytes after
+        // the key and another spelling of the base64, so no input is known to reach this
+        // check. It stays, so that whatever a parser accepts, only the one encoding loads.
         let encoded = key
             .to_openssh()
             .map_err(|e| format!("cannot encode the key: {}", shown_in_config(&e.to_string())))?;
